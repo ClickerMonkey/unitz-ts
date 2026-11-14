@@ -367,17 +367,19 @@ export class Range
    *
    * @return A new range if the minimum and maximum are not fractions, otherwise
    *  the reference to this range is returned.
+   * @param tolerance When given, the nearest fraction within this distance
+   *  (see [[Base.fractions]]).
    * @see [[Value.fractioned]]
    */
-  public fractioned(): Range
+  public fractioned(tolerance?: number): Range
   {
     if (this.min.isFraction && this.max.isFraction)
     {
       return this;
     }
 
-    let min: Value = this.min.fractioned();
-    let max: Value = this.max.fractioned();
+    let min: Value = this.min.fractioned(tolerance);
+    let max: Value = this.max.fractioned(tolerance);
 
     return new Range(min, max);
   }

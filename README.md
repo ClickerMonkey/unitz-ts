@@ -51,6 +51,7 @@ uz('-2 in, 4 mi, 0 tacos').nonzero(); // = -2 in, 4 mi: we only want non-zero
 uz('-2 in, 4 mi, -2 - 2').min(); // = -2 in, -2: we only the minimum values of a range
 uz('-2 in, 4 mi, -2 - 2').max(); // = -2 in, 2: we only the maximum values of a range
 uz('0.5 tsp').fractions(); // = 1/2 tsp: convert to fractions
+uz('0.32 cup').fractions(0.05); // = 1/3 cup: the nearest fraction within 0.05 (rounds to a human friendly amount)
 uz('1/2 tsp').numbers(); // = 0.5 tsp: convert to numbers
 
 // Sorting

@@ -269,4 +269,20 @@ describe('Base', () => {
       output()
     ).toBe( '1oz' );
   });
+
+  it('fractions with a tolerance round to the nearest friendly fraction', () => {
+    // Without a tolerance only an equal fraction is used.
+    expect( uz('0.4166 c').fractions().output() ).toBe( '0.4166c' );
+    // 5/12 cup: cups allow halves, thirds and quarters by default, so the nearest is 1/2 (0.083 away) or 1/3.
+    expect( uz('1/3 c').scale(1.25).numbers().fractions(0.1).output() ).toBe( '1/2c' );
+    // Not close enough: stays a number.
+    expect( uz('0.4166 c').fractions(0.01).output() ).toBe( '0.4166c' );
+    // Exact values come out the same with or without a tolerance.
+    expect( uz('1.5 c').fractions(0.05).output() ).toBe( '1 1/2c' );
+    // Whole numbers stay whole, and the value becomes the fraction it shows.
+    expect( uz('2.02 tsp').fractions(0.05).output() ).toBe( '2tsp' );
+    expect( uz('0.32 c').fractions(0.05).ranges[0].min.value ).toBeCloseTo( 1 / 3, 6 );
+    // Ranges round both ends.
+    expect( uz('0.32 - 0.49 c').fractions(0.05).output() ).toBe( '1/3 - 1/2c' );
+  });
 })

@@ -2037,14 +2037,17 @@ var Value_Value = (function () {
     /**
      * Returns a version of this value as a fraction.
      *
+     * @param tolerance When given, the nearest fraction (among the group's
+     *  denominators) within this distance, which becomes the value (see
+     *  [[Value.fromNumberWithDenominators]]).
      * @return A new value or the reference to this instance if it's a fraction.
      */
-    Value.prototype.fractioned = function () {
+    Value.prototype.fractioned = function (tolerance) {
         if (this.isFraction) {
             return this;
         }
         if (this.group) {
-            return Value.fromNumberWithDenominators(this.value, this.group.denominators, this.unit, this.group, this.rate, this.rateGroup);
+            return Value.fromNumberWithDenominators(this.value, this.group.denominators, this.unit, this.group, this.rate, this.rateGroup, tolerance);
         }
         return this;
     };
@@ -2310,13 +2313,43 @@ var Value_Value = (function () {
      * @param denominators The array of denominators to try.
      * @param unit The unit, if any, of the number.
      * @param group The group which matches the unit.
+     * @param tolerance When given, the nearest fraction within this distance of
+     *  the value is used and becomes the value (rounding to a human friendly
+     *  amount: 0.4167 cups with a tolerance of 0.05 is 3/8 cups when cups allow
+     *  eighths). When not given only an equal fraction is used (within
+     *  [[Functions.EPSILON]]).
      * @return A new instance.
      */
-    Value.fromNumberWithDenominators = function (value, denominators, unit, group, rate, rateGroup) {
+    Value.fromNumberWithDenominators = function (value, denominators, unit, group, rate, rateGroup, tolerance) {
         if (unit === void 0) { unit = ''; }
         if (group === void 0) { group = null; }
         if (rate === void 0) { rate = ''; }
         if (rateGroup === void 0) { rateGroup = null; }
+        if (tolerance !== undefined && tolerance > Functions.EPSILON) {
+            var bestNum = 0;
+            var bestDen = 0;
+            var bestDistance = -1;
+            for (var i = 0; i < denominators.length; i++) {
+                var den_1 = denominators[i];
+                var num_1 = Math.round(den_1 * value);
+                var distance = Functions.abs(value - num_1 / den_1);
+                // Ties go to the earlier (smaller) denominator: 1/2 rather than 2/4.
+                if (bestDistance === -1 || distance < bestDistance - Functions.EPSILON) {
+                    bestDistance = distance;
+                    bestNum = num_1;
+                    bestDen = den_1;
+                }
+            }
+            if (bestDen === 0 || bestNum === 0 || bestDistance > tolerance) {
+                return new Value(value, value, 1, unit, group, rate, rateGroup);
+            }
+            var divisor = Functions.gcd(bestNum, bestDen);
+            var num = bestNum / divisor;
+            var den = bestDen / divisor;
+            return den === 1
+                ? new Value(num, num, 1, unit, group, rate, rateGroup)
+                : new Value(num / den, num, den, unit, group, rate, rateGroup);
+        }
         var closestDenominator = 0;
         var closestDistance = -1;
         for (var i = 0; i < denominators.length; i++) {
@@ -2678,14 +2711,16 @@ var Range_Range = (function () {
      *
      * @return A new range if the minimum and maximum are not fractions, otherwise
      *  the reference to this range is returned.
+     * @param tolerance When given, the nearest fraction within this distance
+     *  (see [[Base.fractions]]).
      * @see [[Value.fractioned]]
      */
-    Range.prototype.fractioned = function () {
+    Range.prototype.fractioned = function (tolerance) {
         if (this.min.isFraction && this.max.isFraction) {
             return this;
         }
-        var min = this.min.fractioned();
-        var max = this.max.fractioned();
+        var min = this.min.fractioned(tolerance);
+        var max = this.max.fractioned(tolerance);
         return new Range(min, max);
     };
     /**
@@ -2896,14 +2931,21 @@ var Base_Base = (function () {
      * uz('1/2 cup').fractions(); // '1/2 cup'
      * uz('0.3cm').fractions(); // '3/10 cm'
      * uz('0.33 decades').fractions(); // '0.33 decades' closest is 3/10 but that's not close enough
+     * uz('0.33 decades').fractions(0.05); // '3/10 decades' the nearest fraction within 0.05
+     * uz('5/12 cup').fractions(0.05); // '3/8 cup' (with eighths among the cup's denominators)
      * ```
      *
+     * @param tolerance When given, the nearest fraction (among the units'
+     *  denominators) is used when it's within this distance of the value, and the
+     *  value becomes that fraction: rounding to a human friendly amount. When not
+     *  given only a fraction equal to the value (within [[Functions.EPSILON]]) is
+     *  used.
      * @return A new instance.
      * @see [[Range.fractioned]]
      * @see [[Base.mutate]]
      */
-    Base.prototype.fractions = function () {
-        return this.mutate(function (r) { return r.fractioned(); });
+    Base.prototype.fractions = function (tolerance) {
+        return this.mutate(function (r) { return r.fractioned(tolerance); });
     };
     /**
      * Converts each range to numbers if they are fractions.

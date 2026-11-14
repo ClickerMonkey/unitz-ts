@@ -306,9 +306,12 @@ export class Value
   /**
    * Returns a version of this value as a fraction.
    *
+   * @param tolerance When given, the nearest fraction (among the group's
+   *  denominators) within this distance, which becomes the value (see
+   *  [[Value.fromNumberWithDenominators]]).
    * @return A new value or the reference to this instance if it's a fraction.
    */
-  public fractioned(): Value
+  public fractioned(tolerance?: number): Value
   {
     if (this.isFraction)
     {
@@ -317,7 +320,7 @@ export class Value
 
     if (this.group)
     {
-      return Value.fromNumberWithDenominators(this.value, this.group.denominators, this.unit, this.group, this.rate, this.rateGroup);
+      return Value.fromNumberWithDenominators(this.value, this.group.denominators, this.unit, this.group, this.rate, this.rateGroup, tolerance);
     }
 
     return this;
@@ -632,10 +635,50 @@ export class Value
    * @param denominators The array of denominators to try.
    * @param unit The unit, if any, of the number.
    * @param group The group which matches the unit.
+   * @param tolerance When given, the nearest fraction within this distance of
+   *  the value is used and becomes the value (rounding to a human friendly
+   *  amount: 0.4167 cups with a tolerance of 0.05 is 3/8 cups when cups allow
+   *  eighths). When not given only an equal fraction is used (within
+   *  [[Functions.EPSILON]]).
    * @return A new instance.
    */
-  public static fromNumberWithDenominators(value: number, denominators: number[], unit: string = '', group: Group = null, rate: string = '', rateGroup: Group = null): Value
+  public static fromNumberWithDenominators(value: number, denominators: number[], unit: string = '', group: Group = null, rate: string = '', rateGroup: Group = null, tolerance?: number): Value
   {
+    if (tolerance !== undefined && tolerance > fn.EPSILON)
+    {
+      let bestNum: number = 0;
+      let bestDen: number = 0;
+      let bestDistance: number = -1;
+
+      for (let i = 0; i < denominators.length; i++)
+      {
+        let den = denominators[ i ];
+        let num = Math.round( den * value );
+        let distance = fn.abs( value - num / den );
+
+        // Ties go to the earlier (smaller) denominator: 1/2 rather than 2/4.
+        if (bestDistance === -1 || distance < bestDistance - fn.EPSILON)
+        {
+          bestDistance = distance;
+          bestNum = num;
+          bestDen = den;
+        }
+      }
+
+      if (bestDen === 0 || bestNum === 0 || bestDistance > tolerance)
+      {
+        return new Value(value, value, 1, unit, group, rate, rateGroup);
+      }
+
+      let divisor: number = fn.gcd( bestNum, bestDen );
+      let num: number = bestNum / divisor;
+      let den: number = bestDen / divisor;
+
+      return den === 1
+        ? new Value(num, num, 1, unit, group, rate, rateGroup)
+        : new Value(num / den, num, den, unit, group, rate, rateGroup);
+    }
+
     let closestDenominator: number = 0;
     let closestDistance: number = -1;
 

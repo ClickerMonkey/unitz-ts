@@ -200,15 +200,22 @@ export class Base
    * uz('1/2 cup').fractions(); // '1/2 cup'
    * uz('0.3cm').fractions(); // '3/10 cm'
    * uz('0.33 decades').fractions(); // '0.33 decades' closest is 3/10 but that's not close enough
+   * uz('0.33 decades').fractions(0.05); // '3/10 decades' the nearest fraction within 0.05
+   * uz('5/12 cup').fractions(0.05); // '3/8 cup' (with eighths among the cup's denominators)
    * ```
    *
+   * @param tolerance When given, the nearest fraction (among the units'
+   *  denominators) is used when it's within this distance of the value, and the
+   *  value becomes that fraction: rounding to a human friendly amount. When not
+   *  given only a fraction equal to the value (within [[Functions.EPSILON]]) is
+   *  used.
    * @return A new instance.
    * @see [[Range.fractioned]]
    * @see [[Base.mutate]]
    */
-  public fractions(): Base
+  public fractions(tolerance?: number): Base
   {
-    return this.mutate(r => r.fractioned());
+    return this.mutate(r => r.fractioned(tolerance));
   }
 
   /**
