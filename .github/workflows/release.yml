@@ -1,0 +1,38 @@
+# Publishes unitz to npm with trusted publishing (no stored token): push a v* tag (or run it from the Actions tab).
+# Bump the version in package.json first; the build runs the tests (prebuild -> verify).
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Pack and check, but don't publish
+        type: boolean
+        default: false
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write # trusted publishing and provenance
+
+jobs:
+  publish:
+    # npm's trusted publishing needs a GitHub-hosted runner's OIDC token
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@^11.5.1
+      - run: npm ci
+      - run: npm run build
+      - name: The tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+      - run: npm pack --dry-run
+      - if: ${{ !inputs.dry_run }}
+        run: npm publish --provenance --access public

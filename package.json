@@ -1,5 +1,5 @@
 {
-  "name": "unitz-ts",
+  "name": "unitz",
   "version": "1.0.2",
   "description": "A unit parser, converter, & calculator for TypeScript and JS",
   "main": "umd/unitz.js",
@@ -8,7 +8,7 @@
   "typings": "typings/index.d.ts",
   "repository": {
     "type": "git",
-    "url": "https://www.github.com/ClickerMonkey/unitz-ts"
+    "url": "git+https://github.com/ClickerMonkey/unitz-ts.git"
   },
   "authors": [
     "Philip Diffenderfer <pdiffenderfer@gmail.com>"
