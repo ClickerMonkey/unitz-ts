@@ -30,6 +30,8 @@ jobs:
       - run: npm install -g npm@^11.5.1
       - run: npm ci
       - run: npm run build
+      - name: No raw NUL bytes (source and built output)
+        run: node scripts/check-nul.mjs --built umd lib lib-esm lib-fesm typings
       - name: The tag matches package.json
         if: startsWith(github.ref, 'refs/tags/v')
         run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
