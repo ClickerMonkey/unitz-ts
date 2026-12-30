@@ -181,6 +181,17 @@ describe('Base', () => {
     expect(uz('60 mph').to('mi/min').value).toBe(1);
   })
 
+  it('dl is decilitre, dal is decalitre', () => {
+
+    expect(uz('1dl').convert('ml').value).toBe(100);
+    expect(uz('1 decilitre').convert('ml').value).toBe(100);
+    expect(uz('2 deciliters').convert('l').value).toBeCloseTo(0.2);
+    expect(uz('1dal').convert('l').value).toBe(10);
+    expect(uz('1 decalitre').convert('l').value).toBe(10);
+    expect(uz('1 decaliter').convert('dal').value).toBe(1);
+    expect(uz('100ml').convert('dl').value).toBe(1);
+  })
+
   it('normalize / transform', () => {
 
     let OUT = new Output();

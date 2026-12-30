@@ -114,6 +114,7 @@ export class Classes
    * - gallon
    * - milliliter
    * - centiliter
+   * - deciliter
    * - decaliter
    * - kiloliter
    * - cubic millimeter

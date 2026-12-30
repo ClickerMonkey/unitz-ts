@@ -266,7 +266,8 @@ Unitz.Core.isMoreNormal = function(fromValue, toValue, transform, forOutput) {
 - ml, millilitre, millilitres, milliliter, milliliters
 - cl, centilitre, centilitre, centiliter, centiliters
 - l, litre, litres, liter, liters
-- dl, decalitre, decalitres, decaliter, decaliters
+- dl, decilitre, decilitres, deciliter, deciliters
+- dal, decalitre, decalitres, decaliter, decaliters
 - kl, kilolitre, kiloletres, kiloliter, kiloliters
 - mm3, mm^3, mm&sup3;, millimeter3, millimeter^3, millimeter&sup3;, millimeters3, millimeters^3, millimeters&sup3;, cubic mm, cubic millimeter, cubic millimeters
 - cm3, cm^3, cm&sup3;, centimeter3, centimeter^3, centimeter&sup3;, centimeters3, centimeters^3, centimeters&sup3;, cubic cm, cubic centimeter, cubic centimeters

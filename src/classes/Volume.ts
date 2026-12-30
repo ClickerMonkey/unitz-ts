@@ -157,6 +157,20 @@ export let Volume = new Class('Volume')
     },
     {
       system: System.METRIC,
+      unit: 'dl',
+      relativeUnit: 'ml',
+      relativeScale: 100,
+      denominators: [10],
+      units: {
+        'dl': Plurality.EITHER,
+        'decilitre': Plurality.SINGULAR,
+        'decilitres': Plurality.PLURAL,
+        'deciliter': Plurality.SINGULAR,
+        'deciliters': Plurality.PLURAL
+      }
+    },
+    {
+      system: System.METRIC,
       common: true,
       unit: 'l',
       relativeUnit: 'ml',
@@ -172,12 +186,12 @@ export let Volume = new Class('Volume')
     },
     {
       system: System.METRIC,
-      unit: 'dl',
+      unit: 'dal',
       relativeUnit: 'l',
       relativeScale: 10,
       denominators: [10, 100],
       units: {
-        'dl': Plurality.EITHER,
+        'dal': Plurality.EITHER,
         'decalitre': Plurality.SINGULAR,
         'decalitres': Plurality.PLURAL,
         'decaliter': Plurality.SINGULAR,
