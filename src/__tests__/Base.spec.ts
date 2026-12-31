@@ -296,4 +296,13 @@ describe('Base', () => {
     // Ranges round both ends.
     expect( uz('0.32 - 0.49 c').fractions(0.05).output() ).toBe( '1/3 - 1/2c' );
   });
+
+  it('negative fractions', () => {
+    expect( uz('-1/2 c').output() ).toBe( '-1/2c' );
+    expect( uz('-1 1/2 c').output() ).toBe( '-1 1/2c' );
+    expect( uz('-3/4 c').output() ).toBe( '-3/4c' );
+    expect( uz('-2 c').add('1/4 c').output() ).toBe( '-1 3/4c' );
+    expect( uz('-1/2 c').add('1/4 c').output() ).toBe( '-1/4c' );
+    expect( uz('-1 1/2 c').output({format: OutputFormat.IMPROPER}) ).toBe( '-3/2c' );
+  });
 })

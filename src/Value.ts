@@ -160,7 +160,14 @@ export class Value
    */
   public get mixedWhole(): number
   {
-    return this.den !== 1 ? Math.floor(this.num / this.den) : 0;
+    if (this.den === 1)
+    {
+      return 0;
+    }
+
+    let whole: number = this.num / this.den;
+
+    return whole < 0 ? Math.ceil(whole) : Math.floor(whole);
   }
 
   /**
@@ -169,7 +176,15 @@ export class Value
    */
   public get mixedNum(): number
   {
-    return this.den !== 1 ? this.num % this.den : this.num;
+    if (this.den === 1)
+    {
+      return this.num;
+    }
+
+    let num: number = this.num % this.den;
+
+    // The sign is carried by the whole number when there is one: -1 1/2.
+    return this.mixedWhole !== 0 ? Math.abs(num) : num;
   }
 
   /**
