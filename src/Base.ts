@@ -827,7 +827,7 @@ export class Base
   public classes(): Class[]
   {
     let ranges: RangeList = this.ranges;
-    let classMap = {};
+    let classMap: { [name: string]: Class } = {};
     let classes: Class[] = [];
 
     for (let i = 0; i < ranges.length; i++)

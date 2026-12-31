@@ -2,6 +2,7 @@
 import { System } from '../System';
 import { Class } from '../Class';
 import { Plurality } from '../Plurality';
+import { UnitDefinitionMap } from '../Types';
 
 
 /**
@@ -136,7 +137,7 @@ function addDigitalUnits(parent: Class, relativeTo: string, relativeScales: numb
   {
     let [unit, prefix, extra] = unitAndPrefixes[ i ];
 
-    let units = {};
+    let units: UnitDefinitionMap = {};
     units[ unit ] = Plurality.EITHER;
     units[ prefix + suffixSingular ] = Plurality.SINGULAR;
     units[ prefix + suffixPlural ] = Plurality.PLURAL;
