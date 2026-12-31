@@ -300,7 +300,7 @@ export class Parse
     if ( hasWhole )
     {
       value = whole;
-      valueNum = whole;
+      valueNum = Math.abs( whole );
 
       if ( isFinite( den ) )
       {

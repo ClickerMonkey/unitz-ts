@@ -31,6 +31,16 @@ describe('Parse', () => {
 
   });
 
+  it('preserves the sign of the numerator', () => {
+
+    expect( Parse.input('-2 cups').valueNum ).toBe( -2 );
+    expect( Parse.input('-1/2 cups').valueNum ).toBe( -1 );
+    expect( Parse.input('-1 1/2 cups').valueNum ).toBe( -3 );
+    expect( Parse.input('-1.5 cups').valueNum ).toBe( -1.5 );
+    expect( Parse.input('-.5 cups').valueNum ).toBe( -0.5 );
+
+  });
+
   it('range value', () => {
 
     expect( Parse.range({value: 200, unit: 'kg'}).value ).toEqual(200);
